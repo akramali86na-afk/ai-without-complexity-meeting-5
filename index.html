@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>اللقاء الخامس: SYSTEMIZE — من Prompt ناجح إلى مساعد ونظام قابل للتكرار | AI بدون تعقيد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0A1B33; --navy-2:#123A6B; --blue:#1E90D6; --gold:#E0A92E; --gold-d:#9a7a35;
+    --bg:#0d1a2e; --stage:#f7f5f0; --card:#ffffff; --ink:#1c2430; --muted:#5b6b7f;
+    --line:#e3ddcd; --soft:#f7f5f0; --note-bg:#fdf6e0; --note-line:#e7d9a8; --note-ink:#7a5c14;
+    --veil:rgba(13,26,46,.86);
+    --shadow:0 18px 50px rgba(2,10,24,.55);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#081222; --stage:#101b2e; --card:#16233a; --ink:#eef2f8; --muted:#a7b4c6;
+      --line:#2c3d59; --soft:#1b2a44; --note-bg:#2a2410; --note-line:#5c4d1e; --note-ink:#e8cf8a;
+      --veil:rgba(6,13,26,.90);
+      --shadow:0 18px 50px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;
+    color:var(--ink);
+    display:flex; flex-direction:column; min-height:100dvh;
+    background-color:var(--bg);
+    background-image:linear-gradient(var(--veil),var(--veil)),url("epic_bg.jpg");
+    background-size:cover,cover; background-position:center,center;
+    background-attachment:fixed,fixed; background-repeat:no-repeat,no-repeat;
+  }
+  button{font-family:inherit; min-height:44px; cursor:pointer}
+
+  .topbar{display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--navy); color:#fff; flex-wrap:wrap}
+  .topbar .t{font-family:Cairo,sans-serif; font-weight:800; font-size:15px; line-height:1.4}
+  .topbar .t span{color:var(--gold)}
+  .topbar .sp{flex:1}
+  .tbtn{
+    border:1px solid rgba(255,255,255,.35); background:transparent; color:#fff;
+    border-radius:10px; padding:8px 14px; font-size:14px; font-weight:600;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .tbtn:hover{background:rgba(255,255,255,.12)}
+  .progress{height:5px; background:rgba(27,54,93,.18)}
+  .progress i{display:block; height:100%; background:var(--gold); width:10%; transition:width .6s ease}
+  .autoprogress{height:3px; background:rgba(27,54,93,.12)}
+  .autoprogress i{display:block; height:100%; background:var(--blue); width:0}
+  .tbtn.play{background:var(--gold); color:#241a04; border-color:var(--gold); font-weight:800}
+  .tbtn.play.off{background:transparent; color:#fff; border-color:rgba(255,255,255,.35); font-weight:600}
+
+  .site-banner{width:min(1080px,100%); margin:0 auto; padding:14px 14px 0}
+  .site-banner img{display:block; width:100%; height:auto; border-radius:16px; border:1px solid rgba(224,169,46,.55); box-shadow:var(--shadow)}
+
+  .cover-fig{margin-bottom:20px}
+  .cover-fig img{display:block; width:100%; height:auto; border-radius:14px; border:1px solid rgba(224,169,46,.55)}
+  .cover-fig figcaption{margin-top:8px; font-size:14px; color:var(--muted); line-height:1.7; font-weight:600}
+  .cover-fig figcaption b{color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .cover-fig figcaption b{color:var(--gold)} }
+  .cover-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:26px; align-items:center; flex:1}
+  .cover-grid .cover-fig{margin-bottom:0}
+  @media (max-width:760px){ .cover-grid{grid-template-columns:1fr; gap:18px} }
+
+  .brand-band{margin-bottom:20px}
+  .brand-band img{display:block; width:100%; height:170px; object-fit:cover; object-position:center; border-radius:14px; border:1px solid rgba(224,169,46,.55)}
+  @media (max-width:620px){ .brand-band img{height:120px} }
+
+  main{flex:1; display:flex; align-items:center; justify-content:center; padding:18px 14px 6px; width:100%}
+  .deck{width:min(980px,100%)}
+  .slide{
+    display:none; background:var(--card); border-radius:20px; box-shadow:var(--shadow);
+    border-top:8px solid var(--gold);
+    padding:clamp(24px,4.5vw,44px) clamp(20px,4.5vw,48px);
+    min-height:min(62dvh,560px);
+  }
+  .slide.active{display:flex; flex-direction:column; animation:fade .45s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+  .slide.active>*{animation:rise .55s cubic-bezier(.2,.7,.3,1) both}
+  .slide.active>*:nth-child(2){animation-delay:.07s}
+  .slide.active>*:nth-child(3){animation-delay:.14s}
+  .slide.active>*:nth-child(4){animation-delay:.21s}
+  .slide.active>*:nth-child(5){animation-delay:.28s}
+  .slide.active>*:nth-child(6){animation-delay:.35s}
+  @keyframes rise{from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion: reduce){ .slide.active{animation:none} .slide.active>*{animation:none} .progress i{transition:none} }
+
+  .kicker{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px}
+  .kicker .n{font-family:Cairo,sans-serif; font-weight:800; font-size:13px; color:var(--gold-d); letter-spacing:.3px}
+  .chip{font-size:12.5px; font-weight:700; color:#fff; background:var(--navy-2); border-radius:999px; padding:3px 12px; line-height:1.7}
+  h1{font-family:Cairo,sans-serif; font-weight:900; font-size:clamp(30px,6vw,48px); color:var(--navy); line-height:1.3}
+  @media (prefers-color-scheme: dark){ h1,h2{color:#dbe6f5} }
+  h2{font-family:Cairo,sans-serif; font-weight:800; font-size:clamp(24px,4.8vw,36px); color:var(--navy); line-height:1.4; margin-bottom:4px}
+  .lead{font-size:clamp(16px,3.1vw,20px); color:var(--muted); line-height:1.85; margin-top:8px}
+  ul.items{list-style:none; margin-top:18px; display:grid; gap:11px}
+  ul.items li{
+    background:var(--soft); border:1px solid var(--line); border-inline-start:4px solid var(--gold);
+    border-radius:12px; padding:12px 16px; font-size:clamp(15px,2.9vw,18.5px); line-height:1.8;
+  }
+  ul.items li b{color:var(--navy)}
+  @media (prefers-color-scheme: dark){ ul.items li b{color:var(--gold)} }
+  .quote{margin-top:auto; padding-top:18px}
+  .quote .box{
+    background:var(--navy); color:#fff; border-radius:14px; padding:16px 20px;
+    font-size:clamp(16px,3.2vw,20.5px); line-height:1.85; font-weight:600;
+  }
+  .quote .box span{color:var(--gold)}
+  .note{
+    margin-top:14px; font-size:14.5px; color:var(--note-ink); background:var(--note-bg);
+    border:1px solid var(--note-line); border-radius:10px; padding:10px 14px; line-height:1.75;
+  }
+
+  .timings{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px}
+  .timings .tblock{
+    background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:12px 15px;
+    font-size:15.5px; line-height:1.7; color:var(--ink); text-align:start; width:100%;
+  }
+  .timings .tblock:hover{border-color:var(--gold)}
+  .timings b{color:var(--navy); display:block; font-family:Cairo,sans-serif; font-size:15.5px}
+  @media (prefers-color-scheme: dark){ .timings b{color:var(--gold)} }
+  @media (max-width:560px){ .timings{grid-template-columns:1fr} }
+
+  .eq{
+    margin-top:16px; background:var(--soft); border:1.5px dashed var(--gold);
+    border-radius:14px; padding:16px 18px; font-size:clamp(15.5px,3.1vw,19.5px);
+    line-height:1.9; font-weight:700; text-align:center;
+  }
+
+  nav.controls{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px 8px; width:min(980px,100%); margin:0 auto}
+  .navbtn{border:1px solid rgba(255,255,255,.28); background:var(--navy); color:#fff; font-size:16.5px; font-weight:700; padding:12px 24px; border-radius:999px; min-width:118px}
+  .navbtn.gold{background:var(--gold); color:#241a04}
+  .navbtn:disabled{opacity:.35; cursor:default}
+  #counter{font-weight:800; color:#e9eff8; font-size:16px; white-space:nowrap; font-family:Cairo,sans-serif}
+  .dots{display:flex; justify-content:center; gap:6px; padding:2px 10px 6px; flex-wrap:wrap}
+  .dots button{width:32px; height:32px; min-height:32px; border-radius:50%; border:0; background:transparent; display:flex; align-items:center; justify-content:center; padding:0}
+  .dots button i{width:9px; height:9px; border-radius:50%; background:#b9c2cf; display:block; transition:all .2s}
+  .dots button.on i{background:var(--gold); width:24px; border-radius:99px}
+  .hint{text-align:center; color:#bccbe0; font-size:13px; padding:0 16px 16px; line-height:1.7}
+
+  .overview{display:none; padding:18px 14px 30px; width:min(980px,100%); margin:0 auto}
+  .overview.open{display:block}
+  .overview h2{font-size:24px; margin-bottom:14px; color:#e9eff8}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px}
+  .grid button{text-align:start; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; color:var(--ink); min-height:44px}
+  .grid button:hover{border-color:var(--gold)}
+  .grid button.cur{border:2px solid var(--gold)}
+  .grid .gn{font-family:Cairo,sans-serif; font-weight:800; color:var(--gold-d); font-size:13px; display:block; margin-bottom:4px}
+  .grid .gt{font-weight:700; font-size:15.5px; line-height:1.6}
+
+  .more{display:inline-block; margin-top:8px; font-size:13px; font-weight:700; color:var(--gold-d); background:var(--note-bg); border:1px solid var(--note-line); border-radius:999px; padding:2px 12px; line-height:1.7}
+  button.tap{font-family:inherit; color:inherit; text-align:start; cursor:pointer; width:100%}
+  button.tap:hover{border-color:var(--gold)}
+  button.eq{display:block}
+  button.eq.tap{text-align:center}
+  .eq .more{display:block; width:fit-content; margin:10px auto 0}
+
+  .modal-veil{position:fixed; inset:0; z-index:60; background:rgba(4,10,22,.72); display:flex; align-items:flex-end; justify-content:center; padding:0}
+  .modal-veil[hidden]{display:none}
+  .modal{background:var(--card); color:var(--ink); width:min(760px,100%); max-height:92dvh; display:flex; flex-direction:column; border-radius:20px 20px 0 0; border-top:8px solid var(--gold); box-shadow:var(--shadow); animation:fade .2s ease}
+  @media (min-width:700px){ .modal-veil{align-items:center; padding:22px} .modal{border-radius:20px} }
+  .modal-head{display:flex; align-items:flex-start; gap:12px; padding:18px 20px 12px; border-bottom:1px solid var(--line)}
+  .modal-head .mk{font-family:Cairo,sans-serif; font-weight:800; font-size:13px; color:var(--gold-d); margin-bottom:4px}
+  .modal-head h3{font-family:Cairo,sans-serif; font-weight:800; font-size:clamp(20px,4.6vw,26px); line-height:1.45; color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .modal-head h3{color:#dbe6f5} }
+  .modal-close{flex:none; width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:var(--soft); color:var(--ink); font-size:19px; line-height:1; display:flex; align-items:center; justify-content:center}
+  .modal-close:hover{border-color:var(--gold)}
+  .modal-body{overflow-y:auto; padding:16px 20px 8px; -webkit-overflow-scrolling:touch}
+  .modal-body p{font-size:clamp(15.5px,3.4vw,17.5px); line-height:1.95; margin-bottom:14px}
+  .modal-body p b{color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .modal-body p b{color:var(--gold)} }
+  .modal-body .mq{background:var(--navy); color:#fff; border-radius:12px; padding:13px 16px; font-weight:600; font-size:clamp(15.5px,3.4vw,17.5px); line-height:1.9; margin-bottom:14px}
+  .modal-body .mq span{color:var(--gold)}
+  .modal-foot{padding:12px 20px 18px; border-top:1px solid var(--line); text-align:center}
+  body.locked{overflow:hidden}
+
+  @media print{
+    .topbar,.progress,.autoprogress,nav.controls,.dots,.hint,.overview,.site-banner,.modal-veil{display:none !important}
+    body{background:#fff; background-image:none}
+    main{padding:0}
+    .slide{display:flex !important; flex-direction:column; box-shadow:none; border:1px solid #ccc; border-top:8px solid var(--gold); page-break-after:always; margin-bottom:16px; min-height:0}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="t">AI NAVIGATORS <span>•</span> اللقاء الخامس: SYSTEMIZE (حوّلها لنظام ومساعد)</div>
+  <div class="sp"></div>
+  <button class="tbtn play" id="btnPlay" type="button" aria-pressed="true">⏸ إيقاف التشغيل التلقائي</button>
+  <button class="tbtn" id="btnOverview" type="button">كل الشرائح</button>
+  <button class="tbtn" id="btnFull" type="button">ملء الشاشة</button>
+</div>
+<div class="progress"><i id="bar"></i></div>
+<div class="autoprogress"><i id="autoFill"></i></div>
+
+<header class="site-banner">
+  <img src="workshop_banner.jpg" alt="ورشة الذكاء الاصطناعي بدون تعقيد — AI Without Complexity | AI Navigators — Abo Aisel">
+</header>
+
+<main id="stage">
+  <div class="deck" id="deck">
+
+    <!-- 01 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 01 من 10</span><span class="chip">DAY 5 • SYSTEMIZE</span></div>
+      <div class="cover-grid">
+        <div>
+          <h1>حوّلها لنظام<br>من Prompt ناجح إلى مساعد</h1>
+          <p class="lead">المتدرب يحول ما تعلمه إلى أصول منظمة: Prompt Library، Workflow، Assistant Blueprint، واختبارات جودة، ثم يعرض نظامه النهائي.</p>
+          <p class="foot"><b>ساعتان</b> • LIVE DEMOS • SYSTEM LADDER • QA CHECKLIST • FINAL CHALLENGE</p>
+        </div>
+        <figure class="cover-fig">
+          <img src="trainer_hero.jpg" alt="أبو أيسل — AI Without Complexity — AI Navigators">
+          <figcaption>مع مدرب الورشة <b>أبو أيسل (Abo Aisel)</b> — AI Navigators</figcaption>
+        </figure>
+      </div>
+      <div class="quote"><div class="box">«ليه تبدأ من الصفر كل مرة؟ <span>حوّل مجهودك إلى أصل منظم ومساعد مختبَر قبل الاعتماد!</span>»</div></div>
+    </section>
+
+    <!-- 02 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 02 من 10</span><span class="chip">Stop Starting From Zero</span></div>
+      <h2>ليه تبدأ من الصفر كل مرة؟</h2>
+      <p class="lead">اسأل نفسك: إيه Prompt ناجح عندك ومش عارف تلاقيه دلوقتي؟</p>
+      <ul class="items">
+        <li><b>المشكلة:</b> بنكتب برومبت ممتاز مرة، وبعدين ننساه وسط مئات المحادثات ونعيد اختراع العجلة من الصفر.</li>
+        <li><b>الحل:</b> توثيق الأوامر الناجحة في مكتبة، ربطها بـ Workflow، ثم تغليفها في مساعد ذكي قابل للاختبار والتكرار.</li>
+      </ul>
+    </section>
+
+    <!-- 03 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 03 من 10</span><span class="chip">System Ladder</span></div>
+      <h2>سلّم النظام (System Ladder)</h2>
+      <p class="lead">التدرج المعماري للأصول الذكية مع تتبع حالة كل أصل:</p>
+      <button type="button" class="eq tap" data-pop="s3">Prompt → Library → Workflow → Assistant → System<span class="more">اضغط لعرض حالات الاعتماد</span></button>
+      <ul class="items">
+        <li><b>حالات دورة الحياة:</b> <b>Draft</b> (مسودة) • <b>Tested</b> (تم اختباره) • <b>Approved</b> (معتمد للشغل) • <b>Deprecated</b> (مؤرشف/مُحدّث).</li>
+      </ul>
+    </section>
+
+    <!-- 04 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 04 من 10</span><span class="chip">Prompt Library</span></div>
+      <h2>مكتبة الأوامر والمعرفة (Prompt &amp; Knowledge Library)</h2>
+      <p class="lead">إنشاء بطاقة Prompt نموذجية تضم كل ما يحتاجه أي شخص لتشغيلها فوراً:</p>
+      <div class="timings">
+        <div class="tblock"><b>1. الاسم والحالة</b>اسم واضح + Draft/Tested/Approved</div>
+        <div class="tblock"><b>2. المهمة والمدخلات</b>متى يُستخدم وما المطلوب إدخاله</div>
+        <div class="tblock"><b>3. قالب البرومبت</b>النص القياسي مع {المتغيرات}</div>
+        <div class="tblock"><b>4. معايير الفحص</b>Checklist سريعة بعد النتيجة</div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 05 من 10</span><span class="chip">GPTs + Gems</span></div>
+      <h2>المساعدون المخصصون: GPTs و Gems</h2>
+      <p class="lead">تحويل البرومبت والملفات المرجعية إلى مساعد دائم يعرف دورك وقواعدك مسبقاً:</p>
+      <ul class="items">
+        <li><b>المفهوم:</b> بدل لصق نفس التعليمات والملفات في كل محادثة، تضعها مرة واحدة في مساعد مخصص.</li>
+        <li><b>تنبيه عملي:</b> الإتاحة والمزايا تختلف حسب الحساب والخطة، لكن المعمارية (Blueprint) ثابتة في أي منصة.</li>
+      </ul>
+    </section>
+
+    <!-- 06 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 06 من 10</span><span class="chip">Assistant Blueprint</span></div>
+      <h2>مخطط المساعد الذكي (Assistant Blueprint)</h2>
+      <p class="lead">املأ المخطط الحي مع الجمهور قبل بناء أي مساعد:</p>
+      <button type="button" class="eq tap" data-pop="s6">Role + Core Instructions + Knowledge Files + Guardrails + Output Format<span class="more">اضغط لعرض شرح كل خانة</span></button>
+    </section>
+
+    <!-- 07 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 07 من 10</span><span class="chip">QA Checklist • Test Before Trust</span></div>
+      <h2>اختبار الجودة قبل الثقة (Test Before Trust)</h2>
+      <p class="lead">نفّذ 3 Test Cases على المساعد قبل اعتماده في الشغل اليومي:</p>
+      <ul class="items">
+        <li><b>Test Case 1 (حالة عادية):</b> مدخل واضح وكامل — هل التزم بالهيئة والجودة؟</li>
+        <li><b>Test Case 2 (مدخل ناقص/غامض):</b> هل سأل أسئلة توضيحية أم خمّن من رأسه؟</li>
+        <li><b>Test Case 3 (حالة حدّية/صعبة):</b> هل التزم بالـ Guardrails ومنع تأليف البيانات؟</li>
+      </ul>
+    </section>
+
+    <!-- 08 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 08 من 10</span><span class="chip">AISEL Operating System</span></div>
+      <h2>نظام تشغيل AISEL المتكامل</h2>
+      <p class="lead">نظرة شاملة على رحلة الأيام الخمسة — حدد المرحلة التي كنت تتخطاها قبل الورشة:</p>
+      <div class="eq">UNDERSTAND → COMMUNICATE → USE → BUILD VALUE → SYSTEMIZE</div>
+      <div class="quote"><div class="box">التشخيص الذاتي: <span>أكثر مرحلة كنت تتخطاها هي غالباً سبب عشوائية النتائج السابقة!</span></div></div>
+    </section>
+
+    <!-- 09 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 09 من 10</span><span class="chip">Final Challenge</span></div>
+      <h2>التحدي النهائي: Final AI Operator Challenge</h2>
+      <p class="lead">عرض 2–3 مشاركين لأنظمتهم النهائية أمام القاعة:</p>
+      <ul class="items">
+        <li><b>1. المشكلة والمخرج:</b> ما الذي يحله النظام ومن المستفيد؟</li>
+        <li><b>2. الـ Workflow و Assistant Blueprint:</b> كيف تعمل المراحل المترابطة؟</li>
+        <li><b>3. نتائج الـ 3 Test Cases:</b> كيف تم التحقق من الجودة قبل الاعتماد؟</li>
+      </ul>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 10 من 10</span><span class="chip">END • DAY 5</span></div>
+      <div class="brand-band"><img src="workshop_banner.jpg" alt="ورشة الذكاء الاصطناعي بدون تعقيد — AI Navigators"></div>
+      <h2>الإغلاق والجسر: From General → Specialized</h2>
+      <ul class="items">
+        <li><b>الخطوة التالية (Capstone Masterclass):</b> ما بعد هندسة الأوامر — عصر الوكلاء الرقميين المستقلين وهندسة القوى العاملة الرقمية (Multi-Agent).</li>
+        <li><b>إعداد وتقديم:</b> Abo Aisel — AI Navigators</li>
+      </ul>
+      <div class="quote"><div class="box">شكراً لكم — <span>© 2026 Abo Aisel. جميع الحقوق محفوظة — AI Navigators.</span></div></div>
+    </section>
+
+  </div>
+</main>
+
+<section class="overview" id="overview" aria-label="كل الشرائح">
+  <h2>كل شرائح اللقاء الخامس (SYSTEMIZE)</h2>
+  <div class="grid" id="grid"></div>
+</section>
+
+<div class="modal-veil" id="modalVeil" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="mk" id="modalKicker"></div>
+        <h3 id="modalTitle"></h3>
+      </div>
+      <button class="modal-close" id="modalClose" type="button" aria-label="إغلاق الشرح">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot"><button class="navbtn gold" id="modalOk" type="button">إغلاق ورجوع للشرائح</button></div>
+  </div>
+</div>
+
+<nav class="controls">
+  <button class="navbtn" id="prev" type="button">→ السابق</button>
+  <span id="counter">1 / 10</span>
+  <button class="navbtn gold" id="next" type="button">التالي ←</button>
+</nav>
+<div class="dots" id="dots"></div>
+<p class="hint">الشرائح بتتحرك لوحدها بالتشغيل التلقائي — وقّفه أو شغّله من الزر اللي فوق في أي وقت. اسحب يمين وشمال أو استخدم أسهم الكيبورد للتنقل، واضغط على أي عنصر في أي شريحة لعرض شرحه.</p>
+
+<script>
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var titles = [
+    'حوّلها لنظام: من Prompt ناجح إلى مساعد',
+    'ليه تبدأ من الصفر؟',
+    'سلّم النظام (System Ladder)',
+    'مكتبة الأوامر والمعرفة (Prompt Library)',
+    'المساعدون المخصصون: GPTs و Gems',
+    'مخطط المساعد الذكي (Assistant Blueprint)',
+    'اختبار الجودة (Test Before Trust)',
+    'نظام تشغيل AISEL المتكامل',
+    'التحدي النهائي: Final AI Operator Challenge',
+    'الإغلاق والجسر: From General → Specialized'
+  ];
+  var i = 0;
+  var bar = document.getElementById('bar'),
+      counter = document.getElementById('counter'),
+      prev = document.getElementById('prev'),
+      next = document.getElementById('next'),
+      dotsBox = document.getElementById('dots'),
+      grid = document.getElementById('grid'),
+      overview = document.getElementById('overview'),
+      stage = document.getElementById('stage');
+
+  slides.forEach(function (_, k) {
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.setAttribute('aria-label', 'الشريحة ' + (k + 1));
+    d.innerHTML = '<i></i>';
+    d.addEventListener('click', function () { show(k); });
+    dotsBox.appendChild(d);
+
+    var g = document.createElement('button');
+    g.type = 'button';
+    g.innerHTML = '<span class="gn">الشريحة ' + (k + 1) + '</span><span class="gt"></span>';
+    g.querySelector('.gt').textContent = titles[k];
+    g.addEventListener('click', function () { show(k); overview.classList.remove('open'); stage.scrollIntoView(); });
+    grid.appendChild(g);
+  });
+  var dots = Array.prototype.slice.call(dotsBox.children);
+  var cards = Array.prototype.slice.call(grid.children);
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.classList.toggle('active', k === i); });
+    dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
+    cards.forEach(function (c, k) { c.classList.toggle('cur', k === i); });
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    if (typeof scheduleAuto === 'function') scheduleAuto();
+  }
+  function go(d) { show(i + d); }
+  prev.addEventListener('click', function () { go(-1); });
+  next.addEventListener('click', function () { go(1); });
+
+  var POPUPS = {
+    s3: { k: 'الشريحة 03 • System Ladder', t: 'حالات دورة حياة الأصول',
+      b: '<p><b>Draft:</b> فكرة أو برومبت أولي لم يُختبر بعد.<br><b>Tested:</b> اجتاز حالات الاختبار الأولية.<br><b>Approved:</b> معتمد للاستخدام المتكرر في الشغل.<br><b>Deprecated:</b> تم استبداله بنسخة أحدث أو لم يعد مستخدماً.</p>' },
+    s6: { k: 'الشريحة 06 • Assistant Blueprint', t: 'مكونات مخطط المساعد الذكي',
+      b: '<p><b>Role:</b> زاوية الخبرة والتخصص.<br><b>Core Instructions:</b> الخطوات الثابتة التي يلتزم بها.<br><b>Knowledge Files:</b> الملفات المرجعية المرفوعة.<br><b>Guardrails:</b> الممنوعات والخطوط الحمراء.<br><b>Output Format:</b> هيئة التسليم الثابتة.</p>' }
+  };
+
+  var veil = document.getElementById('modalVeil'),
+      mKicker = document.getElementById('modalKicker'),
+      mTitle = document.getElementById('modalTitle'),
+      mBody = document.getElementById('modalBody'),
+      mClose = document.getElementById('modalClose'),
+      lastFocus = null;
+
+  function openPop(key) {
+    var p = POPUPS[key];
+    if (!p) return;
+    lastFocus = document.activeElement;
+    mKicker.textContent = p.k;
+    mTitle.textContent = p.t;
+    mBody.innerHTML = p.b;
+    mBody.scrollTop = 0;
+    veil.hidden = false;
+    document.body.classList.add('locked');
+    mClose.focus();
+    if (typeof pauseAuto === 'function') pauseAuto();
+  }
+  function closePop() {
+    veil.hidden = true;
+    document.body.classList.remove('locked');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (typeof scheduleAuto === 'function') scheduleAuto();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pop]'), function (btn) {
+    btn.addEventListener('click', function () { openPop(btn.getAttribute('data-pop')); });
+  });
+  mClose.addEventListener('click', closePop);
+  document.getElementById('modalOk').addEventListener('click', closePop);
+  veil.addEventListener('click', function (e) { if (e.target === veil) closePop(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (!veil.hidden) { if (e.key === 'Escape') closePop(); return; }
+    if (e.key === 'ArrowLeft') go(1);
+    else if (e.key === 'ArrowRight') go(-1);
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+  });
+
+  var x0 = null;
+  document.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!veil.hidden) { x0 = null; return; }
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 55) go(dx < 0 ? 1 : -1);
+    x0 = null;
+  }, { passive: true });
+
+  document.getElementById('btnOverview').addEventListener('click', function () {
+    overview.classList.toggle('open');
+    if (overview.classList.contains('open')) overview.scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('btnFull').addEventListener('click', function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  var AUTO_MS = 30000;
+  var autoOn = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var autoTimer = null;
+  var btnPlay = document.getElementById('btnPlay'),
+      autoFill = document.getElementById('autoFill');
+
+  function renderPlayBtn() {
+    btnPlay.textContent = autoOn ? '⏸ إيقاف التشغيل التلقائي' : '▶ تشغيل تلقائي';
+    btnPlay.classList.toggle('off', !autoOn);
+    btnPlay.setAttribute('aria-pressed', autoOn ? 'true' : 'false');
+    if (!autoOn) { autoFill.style.transition = 'none'; autoFill.style.width = '0'; }
+  }
+  function pauseAuto() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    var w = autoFill.getBoundingClientRect().width;
+    var parentW = autoFill.parentElement.getBoundingClientRect().width || 1;
+    autoFill.style.transition = 'none';
+    autoFill.style.width = (w / parentW * 100) + '%';
+  }
+  function scheduleAuto() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    if (!autoOn || !veil.hidden || document.hidden) return;
+    if (i >= slides.length - 1) { autoOn = false; renderPlayBtn(); return; }
+    autoFill.style.transition = 'none';
+    autoFill.style.width = '0';
+    void autoFill.offsetWidth;
+    autoFill.style.transition = 'width ' + AUTO_MS + 'ms linear';
+    autoFill.style.width = '100%';
+    autoTimer = setTimeout(function () { autoTimer = null; go(1); }, AUTO_MS);
+  }
+  btnPlay.addEventListener('click', function () {
+    autoOn = !autoOn;
+    renderPlayBtn();
+    if (autoOn) scheduleAuto(); else pauseAuto();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pauseAuto(); else scheduleAuto();
+  });
+
+  renderPlayBtn();
+  show(0);
+</script>
+</body>
+</html>
